@@ -2,7 +2,7 @@
 
 Ask questions about 10-K filings and get an answer that cites the exact passages it came from, or a plain "not found". Every number in an answer is checked against the cited text. Retrieval and answer quality are measured by a script, and a CI gate fails the build when the numbers drop.
 
-> **Read this first.** The code runs and is tested, but several parts could not be executed in the environment this was built in (no Docker, no network, no `pgvector`, no Anthropic key). The section [What has and has not been verified](#what-has-and-has-not-been-verified) says exactly which. The quality numbers for real filings are **not measured yet**: the results table below has placeholders for them, and only the synthetic-corpus numbers are real.
+> **Read this first.** The code is tested, but several parts could not be run in the environment this was built in (no Docker, no network, no `pgvector`, no Anthropic key). The section [What has and has not been verified](#what-has-and-has-not-been-verified) says exactly which. **Retrieval and answer quality on real filings has not been measured yet.** The only measured numbers are a smoke test on a small synthetic corpus (see [Measured results](#measured-results)).
 
 ## Contents
 
@@ -80,6 +80,8 @@ Without Docker (development): create a venv, `pip install -r backend/requirement
 
 Other commands: `make test`, `make typecheck`, `make eval`, `make eval-gate`, `make frontend-test`, `make help`.
 
+No `make` (for example on Windows)? Run the commands inside the Makefile directly. The equivalents of the quick start are `docker compose up -d --build`, `docker compose exec api python -m app.cli seed-fixtures --dir /eval/fixtures` and `docker compose exec api python -m app.cli create-user you@example.com`. On Windows PowerShell, set variables with `$env:NAME = "value"` if you do not use a `.env` file.
+
 ## How a question is answered
 
 1. **Limits.** Per-user token bucket (burst, then steady rate) and a daily token budget. Over the limit gives HTTP 429 with `Retry-After`, before any retrieval or LLM cost.
@@ -104,21 +106,7 @@ The browser shows the answer with clickable citation chips. Clicking one scrolls
 
 ## Measured results
 
-**Real filings (the numbers that matter): not measured yet.** Fill this table after ingesting your universe, writing the question set and running `make eval`:
-
-| Metric | Vector only | Hybrid (RRF) |
-|---|---|---|
-| Recall@5, filters auto | _not measured_ | _not measured_ |
-| Recall@5, no filters | _not measured_ | _not measured_ |
-| MRR, filters auto | _not measured_ | _not measured_ |
-
-| Answer metric (LLM `____`, `N` questions) | Result |
-|---|---|
-| Refusal accuracy on unanswerable questions | _not measured_ |
-| False refusals on answerable questions | _not measured_ |
-| Answers whose numbers all verified | _not measured_ |
-| Answers citing a relevant passage | _not measured_ |
-| p95 end-to-end latency / mean tokens per question | _not measured_ |
+**Status: retrieval and answer quality on real filings are not measured yet.** Nothing in this repository should be read as a claim about how well the system performs on real 10-Ks. To measure it, ingest some real filings, write questions against them (see [Evaluation](#evaluation) and `eval/questions/README.md`), and run the eval. The results of that run belong in a table here, together with the embedding model and the LLM used.
 
 **Synthetic corpus, hashing embedder (measured; a smoke test, not a quality claim).** 5 fictional filings, 33 chunks, 41 questions. Run against real PostgreSQL 16 with the repository's own SQL, but with `pgvector` replaced by an emulated cosine operator and an exact scan instead of HNSW (the extension could not be installed there). The hashing embedder is a bag-of-words stand-in, **not MiniLM**.
 
