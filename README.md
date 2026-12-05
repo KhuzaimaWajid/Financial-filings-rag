@@ -4,6 +4,15 @@ Ask questions about 10-K filings and get an answer that cites the exact passages
 
 > **Read this first.** The code is tested, but several parts could not be run in the environment this was built in (no Docker, no network, no `pgvector`, no Anthropic key). The section [What has and has not been verified](#what-has-and-has-not-been-verified) says exactly which. **Retrieval and answer quality on real filings has not been measured yet.** The only measured numbers are a smoke test on a small synthetic corpus (see [Measured results](#measured-results)).
 
+## Demo
+
+https://github.com/user-attachments/assets/4dfdaa52-63f1-4d40-8738-de5f5086c960
+
+*Walkthrough of the interface using sample data (fictional filings). This is rendered from the app's frontend code, not a recording of a live run.*
+
+
+
+
 ## Contents
 
 [Architecture](#architecture) · [Quick start](#quick-start) · [How a question is answered](#how-a-question-is-answered) · [Evaluation](#evaluation) · [Measured results](#measured-results) · [Design decisions](#design-decisions) · [What has and has not been verified](#what-has-and-has-not-been-verified) · [Known limitations](#known-limitations) · [Configuration](#configuration) · [Repository layout](#repository-layout)
