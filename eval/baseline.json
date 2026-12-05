@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "tolerance": 0.03,
+  "baselines": {
+    "hashing-bow": {
+      "retrieval": {
+        "auto": {
+          "vector": {
+            "recall@5": 0.9756,
+            "mrr": 0.6332
+          },
+          "hybrid": {
+            "recall@5": 0.9756,
+            "mrr": 0.6797
+          }
+        },
+        "none": {
+          "vector": {
+            "recall@5": 0.9512,
+            "mrr": 0.6217
+          },
+          "hybrid": {
+            "recall@5": 0.9756,
+            "mrr": 0.7114
+          }
+        }
+      }
+    }
+  },
+  "_comment": "Floors measured on the 5-filing synthetic fixture corpus with the hashing embedder (EMBEDDING_BACKEND=hash). They guard parsing, chunking, SQL and fusion against regressions; they say nothing about quality on real filings or with MiniLM. To gate another embedder run: python eval/run_eval.py --update-baseline"
+}

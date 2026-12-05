@@ -1,0 +1,59 @@
+{
+  "filings": [
+    {
+      "ticker": "NWRB",
+      "cik": 9000001,
+      "name": "Northwind Robotics, Inc.",
+      "fiscal_year": 2025,
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-18",
+      "accession_no": "0009000001-26-000011",
+      "file": "nwrb-10k-fy2025.htm",
+      "form_type": "10-K"
+    },
+    {
+      "ticker": "NWRB",
+      "cik": 9000001,
+      "name": "Northwind Robotics, Inc.",
+      "fiscal_year": 2024,
+      "period_end": "2024-12-31",
+      "filing_date": "2025-02-19",
+      "accession_no": "0009000001-25-000009",
+      "file": "nwrb-10k-fy2024.htm",
+      "form_type": "10-K"
+    },
+    {
+      "ticker": "CTSE",
+      "cik": 9000002,
+      "name": "Cartwright Semiconductor Equipment Corp",
+      "fiscal_year": 2025,
+      "period_end": "2025-09-28",
+      "filing_date": "2025-11-14",
+      "accession_no": "0009000002-25-000021",
+      "file": "ctse-10k-fy2025.htm",
+      "form_type": "10-K"
+    },
+    {
+      "ticker": "FBKM",
+      "cik": 9000003,
+      "name": "Fairbank Mutual Bancorp",
+      "fiscal_year": 2025,
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-26",
+      "accession_no": "0009000003-26-000007",
+      "file": "fbkm-10k-fy2025.htm",
+      "form_type": "10-K"
+    },
+    {
+      "ticker": "TSPN",
+      "cik": 9000004,
+      "name": "Tidewater Specialty Pharmacies, Inc.",
+      "fiscal_year": 2024,
+      "period_end": "2025-02-01",
+      "filing_date": "2025-03-27",
+      "accession_no": "0009000004-25-000005",
+      "file": "tspn-10k-fy2024.htm",
+      "form_type": "10-K"
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+name: finrag
+
+# One backend image runs the API, the migration job and both Celery workers.
+x-backend: &backend
+  build: ./backend
+  restart: unless-stopped
+  environment: &backend-env
+    DATABASE_URL: postgresql+psycopg://finrag:${POSTGRES_PASSWORD:-finrag}@db:5432/finrag
+    REDIS_URL: redis://redis:6379/0
+    RAW_FILINGS_DIR: /data/raw
+    HF_HOME: /models
+    SEC_USER_AGENT: ${SEC_USER_AGENT:?set SEC_USER_AGENT in .env (e.g. "Jane Doe jane@company.com")}
+    SEC_RATE_PER_SEC: ${SEC_RATE_PER_SEC:-7}
+    SEC_BURST: ${SEC_BURST:-2}
+    INGEST_YEARS: ${INGEST_YEARS:-3}
+    CHUNK_MAX_TOKENS: ${CHUNK_MAX_TOKENS:-220}
+    CHUNK_OVERLAP_TOKENS: ${CHUNK_OVERLAP_TOKENS:-40}
+    EMBEDDING_BACKEND: ${EMBEDDING_BACKEND:-minilm}
+    ANSWER_TOP_K: ${ANSWER_TOP_K:-5}
+    JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+    ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-true}
+    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    LLM_MODEL: ${LLM_MODEL:-claude-sonnet-5-5}
+    DAILY_TOKEN_BUDGET: ${DAILY_TOKEN_BUDGET:-200000}
+    USER_RATE_PER_MIN: ${USER_RATE_PER_MIN:-20}
+    NUMBER_CHECK_MODE: ${NUMBER_CHECK_MODE:-flag}
+  volumes:
+    - raw_filings:/data/raw
+    - hf_cache:/models
+    # Eval harness, fixtures and questions are used by `make seed` / `make eval`; results are written back here.
+    - ./eval:/eval
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: finrag
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-finrag}
+      POSTGRES_DB: finrag
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finrag -d finrag"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    <<: *backend
+    restart: "no"
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *backend
+    command: ["uvicorn", "app.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  # Network- and CPU-bound steps: EDGAR discovery/download and HTML parsing.
+  worker:
+    <<: *backend
+    command: ["celery", "-A", "app.celery_app:celery", "worker", "-Q", "ingest,parse", "-c", "4", "-n", "worker@%h", "--loglevel=INFO"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  # Embedding step on its own worker: the model is loaded once, not once per process.
+  worker-embed:
+    <<: *backend
+    command: ["celery", "-A", "app.celery_app:celery", "worker", "-Q", "embed", "-c", "1", "-n", "embed@%h", "--loglevel=INFO"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  redisdata:
+  raw_filings:
+  hf_cache:

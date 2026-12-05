@@ -1,0 +1,32 @@
+# Runtime dependencies. Lower bounds only; after your first verified install run
+#   pip freeze > requirements.lock
+# and install from that file for reproducible builds.
+
+# web
+fastapi>=0.115
+uvicorn[standard]>=0.30
+sse-starlette>=2.1
+PyJWT>=2.8
+python-multipart>=0.0.9
+
+# data
+sqlalchemy>=2.0.30
+alembic>=1.13
+psycopg[binary]>=3.2
+pgvector>=0.3
+redis>=5.0
+
+# background jobs
+celery[redis]>=5.4
+
+# ingestion
+requests>=2.32
+beautifulsoup4>=4.12
+lxml>=5.0
+
+# embeddings (install CPU torch first, see backend/Dockerfile)
+sentence-transformers>=3.0
+numpy>=1.26
+
+# LLM
+anthropic>=0.40
