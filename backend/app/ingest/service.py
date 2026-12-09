@@ -249,9 +249,8 @@ def replace_chunks(
 
 
 def pending_embeddings(session: Session, filing_id: int, limit: int) -> List[Mapping[str, Any]]:
-    return list(
-        session.execute(text(SQL_PENDING_EMBEDDINGS), {"filing_id": filing_id, "n": limit}).mappings().all()
-    )
+    rows = session.execute(text(SQL_PENDING_EMBEDDINGS), {"filing_id": filing_id, "n": limit}).mappings().all()
+    return [{"id": r["id"], "context": r["context"], "text": r["text"]} for r in rows]
 
 
 def count_pending_embeddings(session: Session, filing_id: int) -> int:
